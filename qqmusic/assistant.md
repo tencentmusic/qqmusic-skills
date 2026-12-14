@@ -2,7 +2,7 @@
 
 基于你的QQ音乐旅程进行解读，适合"分析/解读/画像"类问题（如"分析我的听歌风格""我是一个什么样的听众"）。
 
-> ⚠️ 该接口为 **流式 SSE**，与本 skill 其它接口的一次性 JSON 响应不同，处理方式见下文。
+> 该接口返回 **流式 SSE**，处理方式见下文。
 
 ## 接口
 
@@ -23,7 +23,7 @@
 curl -N -X POST "${BaseUrl}/assistant/ai_interpretation" \
   -H "Authorization: Bearer $QQMUSIC_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"params": {"query": "分析我的听歌风格"}, "comm": {"skill_version": "0.0.3"}}'
+  -d '{"params": {"query": "分析我的听歌风格"}, "comm": {"skill_version": "0.0.4"}}'
 ```
 
 > 必须加 `curl -N` 关闭输出缓冲，否则看不到流式效果。

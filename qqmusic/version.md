@@ -21,7 +21,7 @@ POST ${BaseUrl}/skill/version
 curl -X POST "${BaseUrl}/skill/version" \
   -H "Authorization: Bearer $QQMUSIC_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"params": {}, "comm": {"skill_version": "0.0.1"}}'
+  -d '{"params": {}, "comm": {"skill_version": "0.0.4"}}'
 ```
 
 **PATH：** `/skill/version`
@@ -33,7 +33,7 @@ curl -X POST "${BaseUrl}/skill/version" \
 | `comm.skill_version` | string | 是   | 当前 skill 版本号，取 SKILL.md 顶部 `version` 字段 |
 | `params`             | object | 否   | 留空 `{}`                                          |
 
-**响应格式（仅需升级时返回 `upgradeInfo`）：**
+**响应示例（假设有 0.0.5 可用；仅需升级时返回 `upgradeInfo`）：**
 
 ```json
 {
@@ -44,7 +44,7 @@ curl -X POST "${BaseUrl}/skill/version" \
   "msg": "",
   "upgradeInfo": {
     "needUpgrade": true,
-    "latestVersion": "0.0.3",
+    "latestVersion": "0.0.5",
     "upgradeMessage": "请安装 QQ音乐 技能\n下载地址：..."
   }
 }
