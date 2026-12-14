@@ -1,12 +1,12 @@
 ---
 name: qqmusic
-description: QQ Music — search songs, albums, playlists, music videos, artists; daily recommendations; music charts & rankings; AI-powered playlists; personalized listening reports & music insights. QQ音乐助手：搜索、每日推荐、排行榜、AI歌单、听歌报告、AI解读。
-version: 0.0.3
+description: QQ Music — search songs, albums, playlists, music videos, artists; daily recommendations; music charts & rankings; AI-powered playlists; personalized listening reports & music insights; write original song lyrics. QQ音乐助手：搜索、每日推荐、排行榜、AI歌单、听歌报告、AI解读、文曲作词（写歌词、改写歌词）。
+version: 0.0.4
 ---
 
 # QQ音乐助手
 
-通过 Agent Gateway 调用 QQ 音乐开放平台接口，提供搜索、推荐、排行榜、歌单等能力。
+支持搜索音乐、获取推荐、查看排行榜和歌单，以及用文曲创作歌词。
 
 ## 支持的能力
 
@@ -20,6 +20,7 @@ version: 0.0.3
 | 歌单详情  | 查看歌单完整歌曲列表                           | "看看这个歌单里有什么"                                | `playlists.md` |
 | 听歌报告  | 按日/周/月聚合的听歌统计                        | "今日听歌报告" "本周听了多少"                           | `me.md`        |
 | AI 解读 | 基于您的QQ音乐旅程进行解读，**只有用户明确是解读操作才调用此接口** | "分析我的听歌风格" "我是一个什么样的听众"  | `assistant.md` |
+| 文曲作词 | 按用户需求流式生成或改写歌词 | "写一首关于夏夜的民谣" "把这段副歌改得更押韵" | `wenqu.md` |
 | 技能升级  | 检查 skill 是否有新版本，由用户决定是否升级             | "更新 QQ音乐 skill" "升级 QQ音乐技能" "检查 QQ音乐有没有新版本" | `version.md`   |
 
 调用任何接口前，必须先读取对应能力说明文件（如 discover.md、me.md），确认接口参数和字段含义后方可调用。禁止仅凭字段名猜测。
@@ -27,6 +28,8 @@ version: 0.0.3
 ### 路由优先级（重要）
 
 **结构化接口优先，AI 解读兜底。** 先判断用户意图是否命中前 7 项能力（搜索/每日推荐/猜你喜欢/AI 歌单/排行榜/歌单详情/听歌报告），命中则走对应接口；仅当用户明确要求"分析/解读/画像"（如"分析我的听歌风格""我是一个什么样的听众"）时才走 AI 解读。
+
+用户要求创作或改写歌词时，读取 `wenqu.md` 并走文曲作词；搜索已有歌曲、推荐歌曲或解读听歌记录仍走各自的接口。
 
 常见误判场景：
 
@@ -75,7 +78,7 @@ POST ${BaseUrl}{path}
 curl -X POST "${BaseUrl}/discover/search" \
   -H "Authorization: Bearer $QQMUSIC_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"params": {"keyword": "周杰伦", "type": "0"}, "comm": {"skill_version": "0.0.3"}}'
+  -d '{"params": {"keyword": "周杰伦", "type": "0"}, "comm": {"skill_version": "0.0.4"}}'
 ```
 
 | 字段                   | 类型     | 必填 | 说明                               |
@@ -95,7 +98,7 @@ curl -X POST "${BaseUrl}/discover/search" \
     "type": "0"
   },
   "comm": {
-    "skill_version": "0.0.3"
+    "skill_version": "0.0.4"
   }
 }
 ```
@@ -106,7 +109,7 @@ curl -X POST "${BaseUrl}/discover/search" \
 {
   "keyword": "周杰伦",
   "type": "0",
-  "skill_version": "0.0.3"
+  "skill_version": "0.0.4"
 }
 ```
 
@@ -114,7 +117,7 @@ curl -X POST "${BaseUrl}/discover/search" \
 
 ### 响应格式
 
-所有接口的响应均包含公共字段 + 业务字段，平铺在顶层。以搜索为例：
+普通 JSON 响应的公共字段和业务字段平铺在顶层。AI 解读和文曲作词返回 SSE，按各自能力文档处理。以搜索为例：
 
 ```json
 {
@@ -141,14 +144,14 @@ curl -X POST "${BaseUrl}/discover/search" \
 |-----------|----------------------------------------------|
 | `traceId` | 全链路追踪 ID                                     |
 | `ts`      | 响应时间戳（毫秒）                                    |
-| `ret`     | 网关层错误码，有值且不为0表示有异常                           |
+| `ret`     | 接口错误码，非 0 表示请求失败                           |
 | `sub_ret` | 业务层错误码，有值且不为0表示有异常                           |
 | `msg`     | 错误描述                                         |
 | 业务字段      | 如 `songs`、`songlist` 等，与公共字段平铺在顶层，具体见各能力说明文件 |
 
 ### 通用规则
 
-1. **版本上报**：每次请求 `comm` 中必须携带 `"skill_version": "0.0.3"`（取本文件顶部 version 字段的值）
+1. **版本上报**：每次请求 `comm` 中必须携带 `"skill_version": "0.0.4"`（取本文件顶部 version 字段的值）
 2. **参数包裹**：业务参数必须放在 `params` 对象内；`comm` 中仅放公共参数。
 3. **能力文档预检**：调用任何接口前，必须先根据「支持的能力」表阅读对应说明文件，确认接口参数和字段含义；禁止仅凭字段名猜测。
 4. **结果展示**：列表用编号展示；歌曲展示歌名 + 歌手；有 H5 链接时附带「播放」链接，各能力的输出格式详见对应能力说明文件。
