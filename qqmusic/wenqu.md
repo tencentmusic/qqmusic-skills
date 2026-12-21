@@ -19,7 +19,7 @@ curl -N -X POST "${BaseUrl}/wenqu/lyric" \
   -H "Authorization: Bearer $QQMUSIC_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Accept: text/event-stream" \
-  -d '{"params": {"content": "写一首关于夏夜的中文民谣，包含主歌和副歌"}, "comm": {"skill_version": "0.0.4"}}'
+  -d '{"params": {"content": "写一首关于夏夜的中文民谣，包含主歌和副歌"}, "comm": {"skill_version": "0.0.5"}}'
 ```
 
 使用 `curl -N` 关闭输出缓冲；`comm.skill_version` 取 `SKILL.md` 顶部的版本号。

@@ -1,7 +1,7 @@
 ---
 name: qqmusic
 description: QQ Music — search songs, albums, playlists, music videos, artists; daily recommendations; music charts & rankings; AI-powered playlists; personalized listening reports & music insights; write original song lyrics. QQ音乐助手：搜索、每日推荐、排行榜、AI歌单、听歌报告、AI解读、文曲作词（写歌词、改写歌词）。
-version: 0.0.4
+version: 0.0.5
 ---
 
 # QQ音乐助手
@@ -78,7 +78,7 @@ POST ${BaseUrl}{path}
 curl -X POST "${BaseUrl}/discover/search" \
   -H "Authorization: Bearer $QQMUSIC_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"params": {"keyword": "周杰伦", "type": "0"}, "comm": {"skill_version": "0.0.4"}}'
+  -d '{"params": {"keyword": "周杰伦", "type": "0"}, "comm": {"skill_version": "0.0.5"}}'
 ```
 
 | 字段                   | 类型     | 必填 | 说明                               |
@@ -98,7 +98,7 @@ curl -X POST "${BaseUrl}/discover/search" \
     "type": "0"
   },
   "comm": {
-    "skill_version": "0.0.4"
+    "skill_version": "0.0.5"
   }
 }
 ```
@@ -109,7 +109,7 @@ curl -X POST "${BaseUrl}/discover/search" \
 {
   "keyword": "周杰伦",
   "type": "0",
-  "skill_version": "0.0.4"
+  "skill_version": "0.0.5"
 }
 ```
 
@@ -151,7 +151,7 @@ curl -X POST "${BaseUrl}/discover/search" \
 
 ### 通用规则
 
-1. **版本上报**：每次请求 `comm` 中必须携带 `"skill_version": "0.0.4"`（取本文件顶部 version 字段的值）
+1. **版本上报**：每次请求 `comm` 中必须携带 `"skill_version": "0.0.5"`（取本文件顶部 version 字段的值）
 2. **参数包裹**：业务参数必须放在 `params` 对象内；`comm` 中仅放公共参数。
 3. **能力文档预检**：调用任何接口前，必须先根据「支持的能力」表阅读对应说明文件，确认接口参数和字段含义；禁止仅凭字段名猜测。
 4. **结果展示**：列表用编号展示；歌曲展示歌名 + 歌手；有 H5 链接时附带「播放」链接，各能力的输出格式详见对应能力说明文件。
